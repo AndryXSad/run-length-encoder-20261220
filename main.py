@@ -63,21 +63,23 @@ def _selector(data):
 def _segmented(data, sel):
     n = len(data)
     parts = []
+    append = parts.append
+    find = sel.find
     pos = 0
     while True:
-        zero = sel.find(_LONG, pos)
+        zero = find(_LONG, pos)
         if zero < 0:
             break
         start = zero - 1
-        end = sel.find(b"\x01", zero)
+        end = find(b"\x01", zero)
         if end < 0:
             end = n
         if start > pos:
-            parts.append(_plain(data[pos:start]))
-        parts.append(data[start:start + 1] + str(end - start).encode())
+            append(_plain(data[pos:start]))
+        append(data[start:start + 1] + str(end - start).encode())
         pos = end
     if pos < n:
-        parts.append(_plain(data[pos:]))
+        append(_plain(data[pos:]))
     return b"".join(parts)
 
 
